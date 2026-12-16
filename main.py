@@ -24,11 +24,29 @@ BREAKUP, day 10:
 Should I close your file, [Name]? A one-word NO is fine - I will not chase again."""
 
 
+REQUIRED_SECTIONS = ("SUBJECTS", "OPENER", "ONE CTA", "FOLLOW-UP", "BREAKUP")
+DEFINED_BLANKS = (
+    "[Name]", "[Company]", "[Quote", "[Pain", "[Peer", "[Product]",
+    "[Result", "[Asset",
+)
+
+
 def validate(entry: str) -> str:
+    """Audit the brief literally before writing: length, sections, blanks."""
     if not entry.strip():
         raise ValueError("entry must not be blank")
     if not 1 <= len(entry) <= 1000:
         raise ValueError(f"entry must be 1-1000 characters, got {len(entry)}")
+    for section in REQUIRED_SECTIONS:
+        if section not in entry:
+            raise ValueError(f"missing required section: {section}")
+    for blank in DEFINED_BLANKS:
+        if blank not in entry:
+            raise ValueError(f"placeholder never defined: {blank}")
+    subjects = [line for line in entry.splitlines() if line[:2] in
+                ("1.", "2.", "3.", "4.")]
+    if len(subjects) != 4:
+        raise ValueError(f"expected 4 subject variants, got {len(subjects)}")
     return entry
 
 
